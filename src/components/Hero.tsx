@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { PERSONAL_INFO } from '../data';
 import { ArrowDown, FileText } from 'lucide-react';
-import { generateResumePdf } from '../utils/pdfGenerator';
 import TextScramble from './TextScramble';
 
 export default function Hero() {
@@ -58,13 +57,14 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-wrap gap-4 items-center"
           >
-            <button
-              onClick={() => generateResumePdf()}
+            <a
+              href="/resume.pdf"
+              download="resume.pdf"
               className="flex items-center space-x-2 bg-charcoal-text hover:bg-charcoal-text/90 text-cream-bg font-bold font-mono text-[12px] sm:text-xs px-6 py-4.5 rounded-full tracking-wider uppercase transition-all cursor-pointer shadow-md hover:scale-[1.02]"
             >
               <FileText className="w-4 h-4" />
               <TextScramble text="DOWNLOAD RESUME (PDF)" triggerOnScroll={false} triggerOnHover={true} />
-            </button>
+            </a>
             <a
               href="#contact"
               className="flex items-center space-x-2 border border-charcoal-text/15 hover:border-charcoal-text text-charcoal-text bg-transparent font-bold font-mono text-[12px] sm:text-xs px-6 py-4.5 rounded-full tracking-wider uppercase transition-all hover:bg-charcoal-text/5"

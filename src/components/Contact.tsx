@@ -1,7 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { PERSONAL_INFO } from '../data';
-import { generateResumePdf } from '../utils/pdfGenerator';
 import { Send, ArrowDownToLine, Check, Mail, Phone, Calendar } from 'lucide-react';
 import TextScramble from './TextScramble';
 
@@ -9,7 +8,7 @@ export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'success'>('idle');
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       alert("Please fill in all details.");
@@ -17,11 +16,38 @@ export default function Contact() {
     }
     
     setStatus('sending');
-    setTimeout(() => {
-      setStatus('success');
-      setFormData({ name: '', email: '', message: '' });
-      setTimeout(() => setStatus('idle'), 4000);
-    }, 1500);
+    
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: import.meta.env.VITE_WEB3FORMS_KEY || "YOUR_ACCESS_KEY_HERE",
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+        }),
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setStatus('success');
+        setFormData({ name: '', email: '', message: '' });
+        setTimeout(() => setStatus('idle'), 4000);
+      } else {
+        console.error("Web3Forms API Error:", result);
+        alert(result.message || "Failed to send message. Please try again.");
+        setStatus('idle');
+      }
+    } catch (error) {
+      console.error("Network or Web3Forms Error:", error);
+      alert("An error occurred while sending. Please try again later.");
+      setStatus('idle');
+    }
   };
 
   return (
@@ -92,14 +118,15 @@ export default function Contact() {
 
               {/* CV Button */}
               <div className="pt-6 mt-8 border-t border-cream-text/10 border-dashed">
-                <button
+                <a
                   id="contact_download_btn"
-                  onClick={() => generateResumePdf()}
+                  href="/resume.pdf"
+                  download="resume.pdf"
                   className="inline-flex items-center space-x-2 bg-cream-text/5 border border-cream-text/15 hover:border-cream-text px-6 py-3 rounded-full text-xs text-cream-text/80 hover:text-white transition-all cursor-pointer font-mono uppercase tracking-widest font-semibold"
                 >
                   <ArrowDownToLine className="w-4 h-4 animate-pulse" />
                   <TextScramble text="DOWNLOAD RESUME (PDF)" triggerOnScroll={false} triggerOnHover={true} />
-                </button>
+                </a>
               </div>
             </div>
 

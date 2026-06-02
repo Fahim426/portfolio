@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowDownToLine, X, Github, Linkedin, Mail } from 'lucide-react';
-import { generateResumePdf } from '../utils/pdfGenerator';
 import { PERSONAL_INFO } from '../data';
 import TextScramble from './TextScramble';
 
@@ -67,13 +66,14 @@ export default function Header({ activeSection }: HeaderProps) {
 
         {/* Action Button */}
         <div className="hidden md:flex items-center space-x-4">
-          <button
-            onClick={() => generateResumePdf()}
+          <a
+            href="/resume.pdf"
+            download="resume.pdf"
             className="flex items-center space-x-1.5 font-mono text-[11px] px-4 py-2 border border-charcoal-text/15 hover:border-charcoal-text text-charcoal-text bg-transparent transition-all cursor-pointer rounded-full uppercase tracking-wider font-medium"
           >
             <ArrowDownToLine className="w-3.5 h-3.5" />
             <span>RESUME</span>
-          </button>
+          </a>
         </div>
       </header>
 
