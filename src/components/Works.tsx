@@ -6,7 +6,7 @@ import TextScramble from './TextScramble';
 
 export default function Works() {
   const [expandedId, setExpandedId] = useState<string | null>("01"); // First project open by default
-  const projectRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const headerRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   useEffect(() => {
     const observerOptions = {
@@ -28,8 +28,8 @@ export default function Works() {
 
     const observer = new IntersectionObserver(observerCallback, observerOptions);
 
-    // Observe each project item
-    Object.values(projectRefs.current).forEach((el) => {
+    // Observe each project header item
+    Object.values(headerRefs.current).forEach((el) => {
       if (el) observer.observe(el as HTMLDivElement);
     });
 
@@ -75,14 +75,16 @@ export default function Works() {
                 <div
                   key={proj.id}
                   id={`work_item_${proj.id}`}
-                  data-project-id={proj.id}
-                  ref={(el) => {
-                    projectRefs.current[proj.id] = el;
-                  }}
                   className="group border-b border-cream-text/10 pb-8 transition-all [content-visibility:auto]"
                 >
                   {/* Info Header Row */}
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div 
+                    ref={(el) => {
+                      headerRefs.current[proj.id] = el;
+                    }}
+                    data-project-id={proj.id}
+                    className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 cursor-pointer"
+                  >
                     <div className="space-y-2">
                       <h3 
                         onClick={() => toggleExpand(proj.id)}
