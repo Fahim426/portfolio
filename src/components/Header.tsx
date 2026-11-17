@@ -1,193 +1,157 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowDownToLine, X, Github, Linkedin, Mail } from 'lucide-react';
-import { PERSONAL_INFO } from '../data';
-import TextScramble from './TextScramble';
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { ArrowUpRight, Moon, Sun, X, Menu } from "lucide-react";
+import { PROFILE } from "../data";
+import { scrollToId, type Theme } from "../lib";
 
-interface HeaderProps {
-  activeSection: string;
-}
+const NAV = [
+  { id: "profile", label: "Profile" },
+  { id: "work", label: "Work" },
+  { id: "skills", label: "Skills" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
+];
 
-export default function Header({ activeSection }: HeaderProps) {
-  const [showFloating, setShowFloating] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+export default function Header({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
+  const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Show floating hamburger once scrolled past 150px
-      if (window.scrollY > 150) {
-        setShowFloating(true);
-      } else {
-        setShowFloating(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setSolid(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navItems = [
-    { label: 'Services', href: '#services' },
-    { label: 'Works', href: '#works' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Contact', href: '#contact' },
-  ];
+  // Active section = whichever crosses a thin band at the vertical middle of the viewport
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-50% 0px -49% 0px" }
+    );
+    NAV.forEach((n) => {
+      const el = document.getElementById(n.id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("lenis-stopped", open);
+  }, [open]);
+
+  const go = (id: string) => {
+    setOpen(false);
+    setTimeout(() => scrollToId(id), open ? 350 : 0);
+  };
 
   return (
     <>
-      {/* 1. Hero Static Header (Scrolls away with page) */}
-      <header 
-        id="hero_header" 
-        className="absolute top-0 left-0 w-full z-30 py-6 px-6 md:px-12 lg:px-24 flex justify-between items-center bg-transparent text-charcoal-text font-sans"
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="fixed left-0 top-0 z-[60] h-[2px] w-full origin-left bg-accent"
+      />
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 border-b ${
+          solid ? "bg-bg/80 backdrop-blur-md border-line" : "bg-transparent border-transparent"
+        }`}
       >
-        <div className="flex flex-col">
-          <span className="font-display font-black text-sm tracking-widest uppercase">
-            {PERSONAL_INFO.name}
-          </span>
-          <span className="font-mono text-[9px] text-charcoal-text/60 tracking-wider uppercase mt-0.5">
-            {PERSONAL_INFO.title}
-          </span>
-        </div>
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between px-5 md:px-10">
+          <button onClick={() => go("hero")} className="flex items-center gap-3 text-left" aria-label="Back to top">
+            <span className="font-serif text-lg tracking-tight">
+              Abdul <span className="italic">Fahime</span>
+            </span>
+          </button>
 
-        {/* Desktop Hero Nav */}
-        <nav className="hidden md:flex items-center space-x-8">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="font-mono text-xs text-charcoal-text/75 hover:text-charcoal-text tracking-wider uppercase relative py-1 transition-all group"
+          <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
+            {NAV.map((n) => (
+              <button
+                key={n.id}
+                onClick={() => go(n.id)}
+                className={`relative py-1 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                  active === n.id ? "text-fg" : "text-muted hover:text-fg"
+                }`}
+              >
+                {n.label}
+                {active === n.id && (
+                  <motion.span layoutId="nav-underline" className="absolute inset-x-0 -bottom-0.5 h-px bg-accent" />
+                )}
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:text-fg hover:border-fg/40"
             >
-              <TextScramble text={item.label} triggerOnScroll={false} triggerOnHover={true} />
-              <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-charcoal-text transition-all duration-300 group-hover:w-full"></span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.22 }}
+                  className="grid"
+                >
+                  {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+            <a
+              href={PROFILE.cv}
+              download={PROFILE.cvName}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-bg transition-colors hover:bg-accent hover:text-accent-ink"
+            >
+              Résumé <ArrowUpRight size={13} />
             </a>
-          ))}
-        </nav>
-
-        {/* Action Button */}
-        <div className="hidden md:flex items-center space-x-4">
-          <a
-            href="/resume.pdf"
-            download="resume.pdf"
-            className="flex items-center space-x-1.5 font-mono text-[11px] px-4 py-2 border border-charcoal-text/15 hover:border-charcoal-text text-charcoal-text bg-transparent transition-all cursor-pointer rounded-full uppercase tracking-wider font-medium"
-          >
-            <ArrowDownToLine className="w-3.5 h-3.5" />
-            <span>RESUME</span>
-          </a>
+            <button
+              className="md:hidden grid h-9 w-9 place-items-center rounded-full border border-line"
+              onClick={() => setOpen((o) => !o)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X size={16} /> : <Menu size={16} />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* 2. Floating Circular Menu Trigger (Fixed top-right, fades in on scroll) */}
       <AnimatePresence>
-        {showFloating && (
-          <motion.button
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            onClick={() => setMenuOpen(true)}
-            className="fixed top-6 right-6 md:right-12 z-40 w-14 h-14 rounded-full bg-cream-bg border border-charcoal-text/15 shadow-xl flex flex-col justify-center items-center gap-1.5 cursor-pointer group hover:scale-105 transition-all"
-            aria-label="Open Navigation Menu"
-          >
-            {/* Custom two-line hamburger to match target site */}
-            <span className="w-5 h-[1.5px] bg-charcoal-text transition-transform duration-300 group-hover:translate-y-[-1px]"></span>
-            <span className="w-5 h-[1.5px] bg-charcoal-text transition-transform duration-300 group-hover:translate-y-[1px]"></span>
-          </motion.button>
-        )}
-      </AnimatePresence>
-
-      {/* 3. Fullscreen Navigation Overlay Drawer */}
-      <AnimatePresence>
-        {menuOpen && (
+        {open && (
           <motion.div
-            initial={{ opacity: 0, y: '-100%' }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: '-100%' }}
-            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-50 bg-dark-bg text-cream-text flex flex-col justify-between p-6 md:p-16 lg:p-24"
+            initial={{ clipPath: "circle(0% at 92% 4%)" }}
+            animate={{ clipPath: "circle(150% at 92% 4%)" }}
+            exit={{ clipPath: "circle(0% at 92% 4%)" }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-40 bg-bg px-5 pt-24 pb-8 flex flex-col justify-between md:hidden"
           >
-            {/* Header / Top row of Drawer */}
-            <div className="flex justify-between items-center w-full">
-              <div className="flex flex-col">
-                <span className="font-display font-black text-sm tracking-widest uppercase">
-                  {PERSONAL_INFO.name}
-                </span>
-                <span className="font-mono text-[9px] text-cream-text/60 tracking-wider uppercase mt-0.5">
-                  NAVIGATION / MENU
-                </span>
-              </div>
-
-              {/* Close Button */}
-              <button
-                onClick={() => setMenuOpen(false)}
-                className="w-14 h-14 rounded-full border border-cream-text/15 flex items-center justify-center cursor-pointer hover:bg-cream-text hover:text-dark-bg transition-colors"
-                aria-label="Close menu"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Middle row: Massive Vertical Links */}
-            <nav className="flex flex-col space-y-6 md:space-y-8 my-auto">
-              <a
-                href="#hero"
-                onClick={() => setMenuOpen(false)}
-                className="font-display font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter uppercase text-cream-text hover:text-white transition-colors flex items-baseline gap-4 group"
-              >
-                <span className="font-mono text-xs text-cream-text/30 group-hover:text-cream-text transition-colors">/ 00</span>
-                <TextScramble text="HOME" triggerOnScroll={false} triggerOnHover={true} />
-              </a>
-              {navItems.map((item, index) => {
-                const isActive = activeSection === item.href.slice(1);
-                return (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`font-display font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter uppercase transition-colors flex items-baseline gap-4 group ${
-                      isActive ? 'text-white' : 'text-cream-text/60 hover:text-white'
-                    }`}
-                  >
-                    <span className="font-mono text-xs text-cream-text/30 group-hover:text-cream-text transition-colors">
-                      / 0{index + 1}
-                    </span>
-                    <TextScramble text={item.label} triggerOnScroll={false} triggerOnHover={true} />
-                  </a>
-                );
-              })}
+            <nav className="flex flex-col">
+              {NAV.map((n, i) => (
+                <motion.button
+                  key={n.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0, transition: { delay: 0.2 + i * 0.06 } }}
+                  onClick={() => go(n.id)}
+                  className="flex items-baseline gap-4 border-b border-line py-4 text-left font-serif text-5xl font-light"
+                >
+                  <span className="font-mono text-[11px] text-muted">0{i + 1}</span>
+                  {n.label}
+                </motion.button>
+              ))}
             </nav>
-
-            {/* Bottom row: Social Links and Copyright */}
-            <div className="w-full pt-8 border-t border-cream-text/10 flex flex-col md:flex-row justify-between items-center gap-6">
-              <div className="flex space-x-8 font-mono text-[10px] tracking-widest text-cream-text/40">
-                <a
-                  href={PERSONAL_INFO.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors uppercase"
-                >
-                  GITHUB
-                </a>
-                <a
-                  href={PERSONAL_INFO.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors uppercase"
-                >
-                  LINKEDIN
-                </a>
-                <a
-                  href={`mailto:${PERSONAL_INFO.email}`}
-                  className="hover:text-white transition-colors uppercase"
-                >
-                  EMAIL
-                </a>
-              </div>
-
-              <div className="font-mono text-[10px] text-cream-text/30 tracking-widest">
-                © 2026 — ALL RIGHTS RESERVED
-              </div>
-            </div>
+            <a
+              href={PROFILE.cv}
+              download={PROFILE.cvName}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 font-mono text-xs uppercase tracking-[0.16em] text-accent-ink"
+            >
+              Download résumé <ArrowUpRight size={14} />
+            </a>
           </motion.div>
         )}
       </AnimatePresence>

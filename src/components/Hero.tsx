@@ -1,138 +1,123 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import { PERSONAL_INFO } from '../data';
-import { ArrowDown, FileText } from 'lucide-react';
-import TextScramble from './TextScramble';
+import { useRef } from "react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowDown, Download, MessageCircle } from "lucide-react";
+import { FACTS, PROFILE } from "../data";
+import { EASE, scrollToId } from "../lib";
+import SplitText from "./SplitText";
+import Magnetic from "./Magnetic";
 
-export default function Hero() {
-  const [imageError, setImageError] = useState(false);
-  const summaryText = "Artificial Intelligence & Data Science graduate with a focus on crafting scalable Generative AI engines, full-stack pipelines, and deep-learning visual systems. Experienced in building real-time voice agents, conversational assistants, and model GPU optimizations using Python, PyTorch, React, and FastAPI.";
+export default function Hero({ ready }: { ready: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const nameY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
+  // Subtle pointer tilt on the portrait
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 120, damping: 14 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 14 });
+
+  const up = (d: number) => ({
+    initial: { opacity: 0, y: 22 },
+    animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 },
+    transition: { duration: 0.9, ease: EASE, delay: d },
+  });
 
   return (
-    <section 
-      id="hero" 
-      className="relative lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-28 pb-8 bg-cream-bg text-charcoal-text overflow-hidden z-10"
-    >
-      {/* Decorative background grid and grain overlay */}
-      <div 
-        className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:5rem_5rem] pointer-events-none opacity-40" 
-      />
+    <section id="hero" ref={ref} className="relative min-h-[100svh] pt-24 md:pt-28 pb-8 overflow-hidden">
+      <div className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-[1500px] flex-col justify-between px-5 md:px-10">
+        <motion.div {...up(0.1)} className="flex justify-between font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-muted">
+          <span>Portfolio — 2026</span>
+          <span className="hidden sm:block">{PROFILE.coords}</span>
+          <span>Open to roles in the UAE</span>
+        </motion.div>
 
-      {/* Main Container - Split Grid Layout */}
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center my-auto relative z-10 pt-4 lg:pt-0">
-        
-        {/* Left Column: Branding, Summary, Actions, and Status Indicators */}
-        <div className="lg:col-span-7 flex flex-col space-y-6 sm:space-y-8 text-left">
-          
-          {/* Main Title Header */}
-          <div>
-            <span className="font-mono text-[9px] sm:text-[10px] text-charcoal-text/45 tracking-[0.25em] uppercase block mb-2">
-              PORTFOLIO PROFILE
-            </span>
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-              className="font-display font-black text-4xl sm:text-6xl md:text-7xl lg:text-[4.8vw] xl:text-[5.4vw] tracking-tighter uppercase leading-[0.88] select-none"
-            >
-              <span className="block">Y S ABDUL</span>
-              <span className="block text-charcoal-text/25">FAHIME</span>
-            </motion.h1>
-          </div>
-
-          {/* Large Summary Paragraph */}
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-base sm:text-lg md:text-[19px] lg:text-[20px] text-charcoal-text/80 leading-relaxed font-sans text-left max-w-2xl text-justify"
-          >
-            {summaryText}
-          </motion.p>
-
-          {/* Action Button CTAs */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-wrap gap-4 items-center"
-          >
-            <a
-              href="/resume.pdf"
-              download="resume.pdf"
-              className="flex items-center space-x-2 bg-charcoal-text hover:bg-charcoal-text/90 text-cream-bg font-bold font-mono text-[12px] sm:text-xs px-6 py-4.5 rounded-full tracking-wider uppercase transition-all cursor-pointer shadow-md hover:scale-[1.02]"
-            >
-              <FileText className="w-4 h-4" />
-              <TextScramble text="DOWNLOAD RESUME (PDF)" triggerOnScroll={false} triggerOnHover={true} />
-            </a>
-            <a
-              href="#contact"
-              className="flex items-center space-x-2 border border-charcoal-text/15 hover:border-charcoal-text text-charcoal-text bg-transparent font-bold font-mono text-[12px] sm:text-xs px-6 py-4.5 rounded-full tracking-wider uppercase transition-all hover:bg-charcoal-text/5"
-            >
-              <TextScramble text="GET IN TOUCH ↗" triggerOnScroll={false} triggerOnHover={true} />
-            </a>
+        <div className="grid items-center gap-10 py-10 md:grid-cols-12 md:py-6">
+          <motion.div style={{ y: nameY, opacity: fade }} className="md:col-span-8">
+            <motion.p {...up(0.3)} className="mb-6 font-mono text-[11px] md:text-xs uppercase tracking-[0.22em] text-accent">
+              AI &amp; Full-Stack Engineer
+            </motion.p>
+            <h1 className="font-serif font-light font-display-tight text-[clamp(3.2rem,8.2vw,7.5rem)]">
+              <span className="block">
+                <SplitText text="Abdul" play={ready} delay={0.15} />
+              </span>
+              <span className="block">
+                <SplitText text="*Fahime*" play={ready} delay={0.3} />
+              </span>
+            </h1>
+            <motion.p {...up(0.85)} className="mt-8 md:mt-10 max-w-xl text-base md:text-lg leading-relaxed text-muted">
+              {PROFILE.intro}
+            </motion.p>
+            <motion.div {...up(1)} className="mt-8 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <a
+                  href={PROFILE.cv}
+                  download={PROFILE.cvName}
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-accent px-6 py-3.5 text-sm font-medium text-accent-ink transition-transform hover:scale-[1.03]"
+                >
+                  <Download size={16} className="transition-transform group-hover:translate-y-0.5" /> Download résumé
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a
+                  href={PROFILE.whatsapp}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-line px-6 py-3.5 text-sm font-medium transition-colors hover:border-fg/50"
+                >
+                  <MessageCircle size={16} /> WhatsApp me
+                </a>
+              </Magnetic>
+              <button
+                onClick={() => scrollToId("work")}
+                className="ml-1 inline-flex items-center gap-2 px-3 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-fg"
+              >
+                See work <ArrowDown size={14} />
+              </button>
+            </motion.div>
           </motion.div>
 
-          {/* Status Metadata details */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="pt-6 border-t border-charcoal-text/10 flex flex-wrap gap-x-8 gap-y-3 font-mono text-[11px] sm:text-xs text-charcoal-text/50 tracking-wider"
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="font-semibold uppercase text-charcoal-text/75">AVAILABLE FOR WORK / 2026</span>
-            </div>
-            <div className="uppercase font-semibold">LOCATED IN KERALA, INDIA</div>
-            <a 
-              href="#services" 
-              className="flex items-center gap-1.5 text-charcoal-text/80 hover:text-charcoal-text font-bold hover:translate-x-0.5 transition-transform"
+          {/* Portrait with rotating status ring */}
+          <motion.div style={{ y: photoY }} className="md:col-span-4 flex justify-center md:justify-end">
+            <motion.div
+              {...up(0.5)}
+              onMouseMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                mx.set((e.clientX - r.left) / r.width - 0.5);
+                my.set((e.clientY - r.top) / r.height - 0.5);
+              }}
+              onMouseLeave={() => {
+                mx.set(0);
+                my.set(0);
+              }}
+              style={{ perspective: 900 }}
+              className="relative w-[min(72vw,360px)] md:w-full md:max-w-[400px] aspect-square"
             >
-              <span>EXPLORE SERVICES</span>
-              <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-            </a>
-          </motion.div>
-
-        </div>
-
-        {/* Right Column: Large Circular Profile Photo */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end items-center mt-6 lg:mt-0">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.76, 0, 0.24, 1] }}
-            className="relative group z-20"
-          >
-            {/* Circular Image Container */}
-            <div className="relative w-[210px] h-[210px] sm:w-[260px] sm:h-[260px] md:w-[320px] md:h-[320px] lg:w-[340px] lg:h-[340px] xl:w-[380px] xl:h-[380px] rounded-full overflow-hidden border border-charcoal-text/10 bg-charcoal-text/5 shadow-2xl transition-all duration-700 hover:scale-[1.02] hover:shadow-3xl">
-              {!imageError ? (
+              <motion.div
+                style={{ rotateX: rx, rotateY: ry }}
+                className="relative h-full w-full overflow-hidden rounded-full border border-line"
+              >
                 <img
                   src="/image.jpeg"
-                  alt="Y S Abdul Fahime Profile Portrait"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageError(true)}
-                  className="w-full h-full object-cover filter grayscale contrast-[1.08] saturate-0 hover:grayscale-0 hover:contrast-[1.02] transition-all duration-700 ease-out scale-105 hover:scale-100 rounded-full"
+                  alt="Portrait of Abdul Fahime"
+                  className="h-full w-full object-cover grayscale-[0.15] contrast-[1.03]"
+                  loading="eager"
                 />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-charcoal-text text-cream-bg relative overflow-hidden rounded-full">
-                  <span className="font-display font-black text-8xl opacity-10 select-none">AF</span>
-                  <span className="font-mono text-[9px] tracking-[0.25em] uppercase font-bold absolute bottom-8">PORTRAIT</span>
-                </div>
-              )}
-              
-              {/* Overlay border details */}
-              <div className="absolute inset-0 border border-charcoal-text/5 rounded-full pointer-events-none" />
-            </div>
+              </motion.div>
+            </motion.div>
           </motion.div>
         </div>
 
-      </div>
-
-      {/* Bottom Bar Info */}
-      <div className="max-w-7xl mx-auto w-full pt-4 border-t border-charcoal-text/5 flex justify-between items-center font-mono text-[9px] text-charcoal-text/30 tracking-widest uppercase relative z-10 mt-8 lg:mt-0">
-        <span>© PORTFOLIO 2026</span>
-        <span>Y S ABDUL FAHIME</span>
+        <motion.dl {...up(1.15)} className="grid grid-cols-2 border-t border-line md:grid-cols-4">
+          {FACTS.map((f, i) => (
+            <div key={f.k} className={`py-5 pr-4 ${i > 0 ? "md:border-l md:border-line md:pl-6" : ""} ${i === 1 ? "pl-4 border-l border-line md:pl-6" : ""} ${i === 3 ? "pl-4 border-l border-line md:pl-6" : ""}`}>
+              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{f.k}</dt>
+              <dd className="mt-1.5 font-serif text-xl md:text-2xl font-light">{f.v}</dd>
+            </div>
+          ))}
+        </motion.dl>
       </div>
     </section>
   );

@@ -1,77 +1,69 @@
-import { motion } from 'motion/react';
-import { SKILL_GROUPS } from '../data';
-import TextScramble from './TextScramble';
+import { motion } from "motion/react";
+import { SKILLS } from "../data";
+import { EASE } from "../lib";
+import SectionLabel from "./SectionLabel";
 
-function SkillBadge({ label }: { label: string; key?: string }) {
+const ALL = SKILLS.flatMap((g) => g.items);
+const half = Math.ceil(ALL.length / 2);
+const ROW_A = ALL.slice(0, half);
+const ROW_B = ALL.slice(half);
+
+function Row({ items, reverse }: { items: string[]; reverse?: boolean }) {
+  const loop = [...items, ...items];
   return (
-    <div 
-      className="px-4 py-2 border border-cream-text/10 hover:border-cream-text bg-cream-text/5 text-cream-text/70 hover:bg-cream-text hover:text-dark-bg transition-all duration-300 select-none cursor-default rounded-xl font-mono text-[11px] sm:text-xs"
-    >
-      <TextScramble text={label} triggerOnScroll={false} triggerOnHover={true} />
+    <div className="marquee overflow-hidden">
+      <div className={`marquee-track flex gap-10 ${reverse ? "reverse" : ""}`}>
+        {loop.map((s, i) => (
+          <span
+            key={i}
+            className="flex items-center gap-10 whitespace-nowrap font-serif text-[clamp(1.6rem,3vw,2.6rem)] font-light leading-[1.1] tracking-tight text-fg/90 transition-colors hover:text-accent"
+          >
+            {s}
+            <span className="h-2 w-2 rounded-full bg-accent" />
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
 export default function Skills() {
   return (
-    <section 
-      id="skills" 
-      className="dark-section py-24 md:py-32 px-6 md:px-12 lg:px-24 border-t border-cream-text/10 relative z-20"
-    >
-      <div className="max-w-7xl mx-auto w-full">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
-          {/* Left Column: Sticky branding & description */}
-          <div className="lg:col-span-4 lg:sticky lg:top-28 h-fit">
-            <span className="font-mono text-cream-text/30 text-xs tracking-widest uppercase block mb-4">/ 03</span>
-            <h2 id="skills_title" className="font-display font-black text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white uppercase leading-none mb-6">
-              ENGINEER <br /> DESIGNER <br /> CREATOR <span className="text-cream-text/30 font-sans font-light not-italic">/</span>
-            </h2>
-            <p className="font-sans text-cream-text/50 text-sm leading-relaxed max-w-xs">
-              A comprehensive toolset spanning artificial intelligence architectures, speech syntheses, full-stack pipelines, and database systems.
-            </p>
-          </div>
+    <section id="skills" className="py-24 md:py-40">
+      <div className="mx-auto max-w-[1500px] px-5 md:px-10">
+        <SectionLabel n="03" title="Toolkit" />
+      </div>
 
-          {/* Right Column: Skills categories list */}
-          <div id="skills_categories" className="lg:col-span-8 space-y-12 lg:pl-8">
-            {SKILL_GROUPS.map((group, index) => {
-              return (
-                <motion.div
-                  key={group.category}
-                  id={`skills_group_${index}`}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-50px' }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="space-y-4 pb-8 border-b border-cream-text/10 last:border-b-0 last:pb-0"
-                >
-                  {/* Category Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white uppercase">
-                      {group.category}
-                    </h3>
-                    <span className="font-mono text-[9px] text-cream-text/30 uppercase tracking-[0.25em]">
-                      CAPABILITY SET 0{index + 1}
-                    </span>
-                  </div>
+      <div className="space-y-2 py-4 md:space-y-4" aria-hidden>
+        <Row items={ROW_A} />
+        <Row items={ROW_B} reverse />
+      </div>
 
-                  {/* Badges Container */}
-                  <div className="flex flex-wrap gap-2.5 pt-2">
-                    {group.items.map((item) => (
-                      <SkillBadge 
-                        key={item} 
-                        label={item} 
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-
+      <div className="mx-auto mt-20 max-w-[1500px] px-5 md:mt-28 md:px-10">
+        <div className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+          {SKILLS.map((g, i) => (
+            <motion.div
+              key={g.group}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+              transition={{ duration: 0.8, ease: EASE, delay: (i % 3) * 0.08 }}
+              className="border-b border-line py-8 pr-6 lg:[&:not(:nth-child(3n+1))]:border-l lg:[&:not(:nth-child(3n+1))]:pl-8"
+            >
+              <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">{g.group}</h3>
+              <ul className="flex flex-wrap gap-x-2 gap-y-2">
+                {g.items.map((s) => (
+                  <li
+                    key={s}
+                    className="rounded-full border border-line px-3.5 py-1.5 text-sm text-fg/85 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
         </div>
-
       </div>
     </section>
   );

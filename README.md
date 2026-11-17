@@ -1,13 +1,19 @@
+# Abdul Fahime — Portfolio
 
-View your app in AI Studio: https://ai.studio/apps/28cd90c5-776b-4bf3-af45-d5ad6f234668
+Personal portfolio for Y S Abdul Fahime, AI & Full-Stack Engineer based in Sharjah, UAE.
 
-## Run Locally
+**Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, Motion, Lenis.
 
-**Prerequisites:**  Node.js
+## Develop
 
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build in dist/
+npm run lint     # type-check
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Editing content
+
+All copy lives in `src/data.ts` (profile, projects, skills, roles, education).
+The downloadable CV is `public/resume.pdf`; the portrait is `public/image.jpeg`.
